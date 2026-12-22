@@ -8,15 +8,15 @@ const listeners = new Set<() => void>()
 function read(): ThemeChoice {
   try {
     const v = localStorage.getItem(THEME_KEY)
-    return v === "light" || v === "dark" ? v : "system"
+    return v === "light" || v === "dark" || v === "system" ? v : "light"
   } catch {
-    return "system"
+    return "light"
   }
 }
 
 const systemLight = () => matchMedia("(prefers-color-scheme: light)").matches
 
-/** Puts the resolved theme on <html> (the class drives :root.light and shadcn's dark: variants). */
+/** Puts the resolved theme on <html> (the class drives :root.dark and shadcn's dark: variants). */
 function apply(choice: ThemeChoice) {
   const resolved = resolveTheme(choice, systemLight())
   const root = document.documentElement
@@ -46,7 +46,7 @@ function subscribe(onChange: () => void) {
  * (THEME_SCRIPT) applies it before first paint; this keeps it in step with the system setting and other tabs.
  */
 export function useTheme() {
-  const theme = React.useSyncExternalStore(subscribe, read, () => "system" as const)
+  const theme = React.useSyncExternalStore(subscribe, read, () => "light" as const)
   const resolvedTheme = React.useSyncExternalStore(
     subscribe,
     () => resolveTheme(read(), systemLight()),

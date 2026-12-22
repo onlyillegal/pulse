@@ -52,9 +52,9 @@ export function PageShell({ title, dateSwitcher, actions, layout = "stack", slot
         {layout === "home" && slots ? (
           <div className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-x-6 xl:gap-y-10">
             <div className="min-w-0 xl:col-span-2">{slots.top}</div>
-            <div className="min-w-0">{slots.main}</div>
-            <div className="min-w-0">{slots.aside}</div>
-            {slots.bottom && <div className="min-w-0 xl:col-span-2">{slots.bottom}</div>}
+            <div className="min-w-0 order-3 xl:order-2">{slots.main}</div>
+            <div className="min-w-0 order-2 xl:order-3">{slots.aside}</div>
+            {slots.bottom && <div className="min-w-0 order-4 xl:col-span-2">{slots.bottom}</div>}
           </div>
         ) : (
           <div className={cn(layout === "grid-2" ? "grid grid-cols-1 gap-3 md:grid-cols-2 xl:gap-4" : "flex flex-col gap-8 xl:gap-10")}>{children}</div>

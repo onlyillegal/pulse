@@ -35,10 +35,10 @@ export function distanceText(km: number | null | undefined, paceS?: number | nul
   return paceS == null ? `${formatValue("decimal2", km)} km` : `${formatValue("decimal2", km)} km at ${formatValue("pace", paceS)} /km`
 }
 
-// Rows are 10 px inside a 16 px card with a 6 px inset; the chip is 8 px inside the row (concentric, spec §2.4).
-const ROW = "flex h-14 items-center gap-3 rounded-lg bg-secondary pr-3 pl-1.5"
+// Rows are softly rounded frosted glass wells inside a 24 px glass card.
+const ROW = "flex h-14 items-center gap-3 rounded-2xl bg-secondary/85 pr-3 pl-1.5 backdrop-blur-md ring-1 ring-glass-rim/70"
 // One fixed width, so every row's title starts on the same line whatever the number ("6.3", "11.4", "7:13").
-const CHIP = "flex h-11 w-21 shrink-0 items-center justify-center gap-1.5 rounded-md text-foreground"
+const CHIP = "flex h-11 w-21 shrink-0 items-center justify-center gap-1.5 rounded-xl text-on-strain shadow-thumb"
 
 /** One row on the day's timeline (spec §5.12). Shared by ActivityCard and SleepCard. */
 export function TimelineRow({

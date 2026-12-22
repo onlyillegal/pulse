@@ -57,10 +57,10 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
   // First paint only; ThemeColor follows the theme and the page's ground from there. Values mirror --theme-color.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f8f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#1d2529" },
+    { media: "(prefers-color-scheme: light)", color: "#eef2f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#121926" },
   ],
-  colorScheme: "dark light",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

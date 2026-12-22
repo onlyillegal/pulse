@@ -174,11 +174,11 @@ function Monitor({ m }: { m: HealthHubVM["monitor"] }) {
         return (
           <div className="space-y-4">
             {readings(v)}
-            <div className="flex items-center gap-3 rounded-lg bg-inset px-3 py-2.5">
-              <span className={cn("grid size-5 shrink-0 place-items-center rounded-sm", all ? "bg-optimal text-background" : "bg-warning text-primary-foreground")}>
+            <div className="flex items-center gap-3 rounded-2xl bg-inset/80 px-3.5 py-2.5 backdrop-blur-md ring-1 ring-glass-rim/60">
+              <span className={cn("grid size-5 shrink-0 place-items-center rounded-md", all ? "bg-optimal text-on-color" : "bg-warning text-on-color")}>
                 {all ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : <TriangleAlert aria-hidden className="size-3" strokeWidth={2.5} />}
               </span>
-              <span className="text-[15px] leading-[22px] tabular-nums">
+              <span className="text-[15px] leading-[22px] font-medium tabular-nums">
                 {v.inRange}/{v.total} within range
               </span>
             </div>

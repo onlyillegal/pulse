@@ -5,36 +5,80 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pulse</title>
 <style>
-  :root { color-scheme: dark light; --bg: #101518; --fg: #f6f8f9; --muted: #9aa7ad; --field: #1d2529; --line: #2c373c; --error: #ff7a7a; }
-  @media (prefers-color-scheme: light) { :root { --bg: #f6f8f9; --fg: #101518; --muted: #5d6a70; --field: #ffffff; --line: #d5dcdf; --error: #c4302b; } }
-  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, -apple-system, sans-serif; -webkit-text-size-adjust: 100%; }
-  main { box-sizing: border-box; min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 12px; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); text-align: center; }
-  svg { width: 56px; height: 56px; }
-  h1 { margin: 8px 0 0; font-size: 20px; }
-  p { margin: 0; max-width: 34ch; color: var(--muted); }
-  form { display: grid; gap: 12px; width: min(340px, calc(100vw - 48px)); margin-top: 8px; }
-  label { text-align: left; font-size: 14px; color: var(--muted); }
-  input { box-sizing: border-box; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--fg); font: inherit; }
-  input:focus { outline: 2px solid #1fa0f0; outline-offset: 1px; }
-  .error { min-height: 1.4em; color: var(--error); font-size: 14px; text-align: left; }
-  button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: #00f19f; color: #101518; font: inherit; font-weight: 600; }
+  :root {
+    color-scheme: light dark;
+    --bg: #e9eef7;
+    --fg: #0e1116;
+    --muted: #5c6674;
+    --card: linear-gradient(155deg, rgba(255,255,255,0.78), rgba(244,248,255,0.52));
+    --card-rim: rgba(255,255,255,0.82);
+    --card-shadow: 0 22px 48px -12px rgba(24,42,82,0.14), 0 4px 12px rgba(24,42,82,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+    --field: rgba(255,255,255,0.72);
+    --line: rgba(14,17,22,0.1);
+    --cta-bg: #0e1116;
+    --cta-fg: #ffffff;
+    --error: #c91d3b;
+    --ground:
+      radial-gradient(65% 42% at 14% 4%, rgba(255,255,255,0.92) 0%, transparent 65%),
+      radial-gradient(58% 44% at 88% 8%, rgba(156,196,255,0.48) 0%, transparent 68%),
+      radial-gradient(52% 40% at 8% 58%, rgba(206,188,255,0.36) 0%, transparent 70%),
+      radial-gradient(56% 42% at 92% 78%, rgba(255,202,218,0.34) 0%, transparent 70%),
+      linear-gradient(165deg, #f3f6fb 0%, #e9eef7 50%, #e4eaf4 100%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d121c;
+      --fg: #f5f7fb;
+      --muted: #98a3b4;
+      --card: linear-gradient(155deg, rgba(36,46,66,0.68), rgba(18,24,38,0.58));
+      --card-rim: rgba(255,255,255,0.16);
+      --card-shadow: 0 22px 52px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.2);
+      --field: rgba(255,255,255,0.08);
+      --line: rgba(255,255,255,0.14);
+      --cta-bg: #f5f7fb;
+      --cta-fg: #0b0f17;
+      --error: #ff7087;
+      --ground:
+        radial-gradient(60% 42% at 86% 6%, rgba(72,122,255,0.24) 0%, transparent 68%),
+        radial-gradient(52% 40% at 10% 56%, rgba(138,92,246,0.18) 0%, transparent 72%),
+        linear-gradient(180deg, #121926 0%, #0d121c 50%, #080b12 100%);
+    }
+  }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.45 system-ui, -apple-system, sans-serif; -webkit-text-size-adjust: 100%; }
+  body { background: var(--ground); }
+  main { box-sizing: border-box; min-height: 100%; display: grid; place-content: center; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
+  .glass { box-sizing: border-box; width: min(368px, calc(100vw - 40px)); display: grid; justify-items: center; gap: 12px; padding: 28px 24px 24px; border-radius: 28px; background: var(--card); border: 1px solid var(--card-rim); box-shadow: var(--card-shadow); backdrop-filter: blur(24px) saturate(1.9); -webkit-backdrop-filter: blur(24px) saturate(1.9); text-align: center; }
+  .orb { width: 64px; height: 64px; border-radius: 999px; display: grid; place-items: center; background: var(--field); border: 1px solid var(--card-rim); box-shadow: 0 8px 22px rgba(106,124,255,0.18), inset 0 1px 0 rgba(255,255,255,0.7); }
+  svg { width: 34px; height: 34px; }
+  h1 { margin: 4px 0 0; font-size: 22px; letter-spacing: -0.025em; }
+  p { margin: 0; max-width: 30ch; font-size: 14px; color: var(--muted); }
+  form { display: grid; gap: 10px; width: 100%; margin-top: 6px; }
+  label { text-align: left; font-size: 13px; font-weight: 600; color: var(--muted); }
+  input { box-sizing: border-box; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--field); color: var(--fg); font: inherit; font-weight: 400; }
+  input:focus { outline: 2px solid #0088ff; outline-offset: 1px; }
+  .error { min-height: 1.3em; color: var(--error); font-size: 13px; text-align: left; }
+  button { min-height: 50px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--cta-bg); color: var(--cta-fg); font: inherit; font-weight: 600; box-shadow: 0 8px 20px -6px rgba(14,17,22,0.28); }
   button[disabled] { opacity: 0.6; }
-  button.quiet { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  button.quiet { background: var(--field); color: var(--fg); border: 1px solid var(--card-rim); box-shadow: none; }
 </style>
 </head>
 <body>
 <main>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.9" y="4.5" width="4.2" height="11" rx="2.1" fill="#00f19f"/><rect x="12.9" y="8.5" width="4.2" height="11" rx="2.1" fill="#1fa0f0"/></svg>
-  <h1>Connect to your Pulse</h1>
-  <p>Pulse is self-hosted. Enter the address of the Pulse server you sign in to.</p>
-  <form id="form" novalidate>
-    <label>Server address
-      <input id="url" name="url" type="url" inputmode="url" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://pulse.example.com" required>
-    </label>
-    <div id="error" class="error" role="alert" aria-live="polite"></div>
-    <button id="connect" type="submit">Connect</button>
-    <button id="cancel" class="quiet" type="button" hidden>Cancel</button>
-  </form>
+  <div class="glass">
+    <div class="orb">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.9" y="4.5" width="4.2" height="11" rx="2.1" fill="#18c964"/><rect x="12.9" y="8.5" width="4.2" height="11" rx="2.1" fill="#0088ff"/></svg>
+    </div>
+    <h1>Connect to Pulse</h1>
+    <p>Pulse is self-hosted. Enter the address of the Pulse server you sign in to.</p>
+    <form id="form" novalidate>
+      <label>Server address
+        <input id="url" name="url" type="url" inputmode="url" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://pulse.example.com" required>
+      </label>
+      <div id="error" class="error" role="alert" aria-live="polite"></div>
+      <button id="connect" type="submit">Connect</button>
+      <button id="cancel" class="quiet" type="button" hidden>Cancel</button>
+    </form>
+  </div>
 </main>
 <script>
   // Only a server origin is kept: Pulse is served from the root of its host.

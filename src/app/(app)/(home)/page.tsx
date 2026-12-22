@@ -38,7 +38,7 @@ import { ENERGY_INFO, STRAIN_RECOVERY_INFO, TONIGHT_INFO } from "../_lib/info"
 import { TonightPlan } from "../_lib/TonightPlan"
 import { CAPTION, energySeries, LABEL, statProps, stressSeries } from "../_lib/view"
 
-export const metadata = { title: "Today", description: "Today’s Sleep, Recovery and Strain at a glance." }
+export const metadata = { title: "Summary", description: "Your Sleep, Recovery, Strain and pinned health highlights at a glance." }
 
 const STRESS_TONE: Record<StressLevel, { chip: string; text: string; word: string }> = {
   low: { chip: "bg-stress-low/15 text-stress-low-text", text: "text-stress-low-text", word: "Low" },
@@ -46,9 +46,9 @@ const STRESS_TONE: Record<StressLevel, { chip: string; text: string; word: strin
   high: { chip: "bg-stress-high/15 text-stress-high-text", text: "text-stress-high-text", word: "High" },
 }
 const CHIP_BOX = "grid h-7 min-w-7 shrink-0 place-items-center rounded-md px-1"
-/** The 56 px gradient banner rows: day outlook / review and week in review (spec §7.1 7a, 10). */
+/** The frosted Liquid Glass gradient banner rows: day outlook / review and week in review. */
 const BANNER =
-  "flex h-14 w-full items-center gap-3 rounded-2xl px-4 text-left shadow-card transition-[filter,scale] duration-150 ease-standard outline-none hover:brightness-110 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
+  "flex h-15 w-full items-center gap-3 rounded-3xl px-4 text-left backdrop-blur-xl shadow-card ring-1 ring-glass-rim transition-[filter,scale] duration-150 ease-standard outline-none hover:brightness-[1.03] focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]"
 const NO_BAND_INFO = {
   title: "No band data yet",
   body: (
@@ -70,8 +70,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const startActivity = FEATURES.startActivity && vm.isToday
 
   return (
-    <PageShell
-      title="Home"
+      <PageShell
+      title="Summary"
       layout="home"
       rings={{
         sleep: { value: dials.sleep.value, href: at("/sleep") },
@@ -80,15 +80,21 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       }}
       slots={{
         top: (
-          // Phone: the wordmark sits right under the header's fade, 52 px below the date pill as in the reference app
-          // [latest-home-top-2], [latest-home-top-3] (spec §11 F1); -mt-2 cancels the column's own 8 px.
-          <div className="max-md:-mt-2 md:pt-4 xl:pt-2">
-            <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-center xl:gap-x-6">
-              <div className="space-y-3 md:space-y-4 xl:col-start-1 xl:row-start-1">
-                <span aria-hidden className="flex justify-center text-foreground-secondary">
-                  <Wordmark className="h-[17px]" />
+          <div className="space-y-5 max-md:-mt-1 md:pt-2 xl:pt-1">
+            {/* Apple Health large page heading above the vitals glass stage */}
+            <div className="flex items-end justify-between gap-3 px-1">
+              <div className="min-w-0">
+                <span aria-hidden className="mb-1 flex items-center gap-2 text-muted-foreground">
+                  <Wordmark className="h-[13px]" />
                 </span>
-                {/* The dials shrink into the header's ring row as this row scrolls under it (spec §4.3, HomeHeader). */}
+                <p className="text-[32px] leading-9 font-bold tracking-[-0.03em] text-foreground md:text-[36px]">Summary</p>
+              </div>
+              <PlusMenu label={vm.isToday ? "Add to today" : `Add to ${formatDay(d, DAY.short)}`} />
+            </div>
+
+            <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-stretch xl:gap-5">
+              {/* Liquid Glass hero vitals stage holding the three ScoreDials */}
+              <div className={cn(CARD_MATERIAL, "relative overflow-hidden p-5 md:p-6 xl:col-start-1 xl:row-start-1 flex flex-col justify-center")}>
                 <div {...{ [HOME_DIALS]: "" }} className={cn("grid grid-cols-3 items-start justify-items-center", HOME_DIALS_CLASS)}>
                   <ScoreDial variant="sleep" size="md" value={dials.sleep.value} reason={dials.sleep.reason} provisional={dials.sleep.provisional} tags={dials.sleep.tags} href={at("/sleep")} />
                   <ScoreDial
@@ -110,14 +116,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                     href={at("/strain")}
                   />
                 </div>
-                {/* The end of the collapse distance: the dial labels' bottom (spec §4.3). */}
-                {/* -mt-4 cancels the stack's gap, so the card below sits 24 px under the labels as in the reference app (spec §11 F1). */}
                 <div aria-hidden className="-mt-3 md:-mt-4" {...{ [HEADER_SENTINEL]: "" }} />
-                {/* The sentinel above pulls the stack up to the labels; give the note its own 12 px back. */}
                 {dials.reason && (
-                  <p className="pt-3 text-center md:pt-4">
+                  <p className="pt-4 text-center">
                     {vm.phone ? (
-                      // Phone data but no band: one short line, the reason in its info card (§11 CD2, MD2).
                       <InfoCardTrigger
                         info={NO_BAND_INFO}
                         className="relative inline-flex items-center gap-1.5 rounded-md whitespace-nowrap outline-none after:absolute after:-inset-x-2 after:-inset-y-3 hover:[&>*]:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -131,13 +133,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                   </p>
                 )}
               </div>
+
               {vm.phone && (
-                // Leads where the monitor cards sit: with no band they would only say "No readings" (§11 CD2).
                 <div className="xl:col-start-2 xl:row-start-1">
                   <PhoneActivity stats={vm.phone} link={{ d, today }} />
                 </div>
               )}
-              {/* Dials, then the monitor cards, as in the reference app (home-today-overview-top); the coach card and an alert follow them. */}
               {!vm.phone && (
                 <div className="grid grid-cols-2 gap-3 xl:col-start-2 xl:row-start-1 xl:grid-cols-1 xl:gap-4">
                   <MonitorCard vm={vm} href={at("/health/monitor")} />
@@ -158,14 +159,16 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           </div>
         ),
         main: (
-          // Laptop: My Day and My Dashboard end on one line. Both columns fill the row; whichever is shorter grows its
-          // last card (the Energy Bank / Tonight's sleep pair, or the Strain & recovery chart), never a blank (SYM4).
           <SectionShell
             variant="section"
-            title="My Day"
+            title="Highlights"
             className="xl:flex xl:h-full xl:flex-col"
-            // The action menu for the day on screen: add an activity, complete the journal (the reference app, home-plus-menu-open).
-            action={<PlusMenu label={vm.isToday ? "Add to today" : `Add to ${formatDay(d, DAY.short)}`} />}
+            action={
+              <Link href="/activities" className="relative inline-flex items-center gap-0.5 rounded-md text-[13px] leading-4 font-semibold text-strain-text outline-none after:absolute after:-inset-2 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
+                All Activity
+                <ChevronRight aria-hidden className="size-3.5" strokeWidth={2.25} />
+              </Link>
+            }
           >
             <div className="flex flex-col gap-3 xl:flex-1 xl:gap-4">
               {vm.outlook && <DayBanner outlook={vm.outlook} />}
@@ -179,7 +182,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                 }
               >
                 {vm.activities.items.length ? (
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {vm.activities.items.map((it) =>
                       it.kind === "activity" ? (
                         <ActivityCard key={it.id} name={it.name} kind={it.activityKind} strain={it.strain} start={it.start} end={it.end} distanceKm={it.distanceKm} paceS={it.paceS} href={activityHref(it.id)} timeZone={timeZone} />
@@ -191,55 +194,50 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                 ) : (
                   <EmptyState body={vm.isToday ? "No activities yet today. Workouts appear after Fitbit syncs them." : "No activities on this day."} />
                 )}
-                {/* the reference app's "+ Add activity", on past days too, beside "Start activity" today (home-today-overview-top, home-past-day-activities-top).
-                    Pulse imports workouts, so Add explains where they come from (§11 R2); Start needs live recording. */}
-                <div className={cn("mt-3 grid gap-3", startActivity && "grid-cols-2")}>
+                <div className={cn("mt-3.5 grid gap-2.5", startActivity && "grid-cols-2")}>
                   <AddActivityTrigger className={CARD_BUTTON}>
-                    <Plus aria-hidden className="size-5" strokeWidth={2} />
+                    <Plus aria-hidden className="size-4" strokeWidth={2.25} />
                     Add activity
                   </AddActivityTrigger>
                   {startActivity && (
                     <SheetTrigger sheet="start-activity" className={CARD_BUTTON}>
-                      <Timer aria-hidden className="size-5" strokeWidth={2} />
+                      <Timer aria-hidden className="size-4" strokeWidth={2.25} />
                       Start activity
                     </SheetTrigger>
                   )}
                 </div>
               </SectionShell>
-              {/* Phone: Tonight's sleep (today only), then My journal, as in the reference app (home-tonights-sleep-card-scrolled, home-past-day-activities-top); Energy Bank
-                  is Pulse's own and follows. Laptop: the journal spans the column and the Energy Bank / Tonight's sleep pair
-                  shares the row below with equal heights, each footer on the row's bottom line. */}
               <div className="grid grid-cols-1 gap-3 xl:flex-1 xl:grid-cols-2 xl:grid-rows-[auto_1fr] xl:gap-4">
                 {vm.isToday && (
-                <SectionShell
-                  variant="card"
-                  title="Tonight’s sleep"
-                  info={TONIGHT_INFO}
-                  fill
-                  className="xl:order-last"
-                  action={
-                    <Link href={at("/sleep#planner")} aria-label="Open Sleep Planner" className={ICON_LINK}>
-                      <ChevronRight aria-hidden className="size-[18px]" strokeWidth={1.75} />
-                    </Link>
-                  }
-                >
-                  <MetricState
-                    metric={vm.tonight}
-                    skeleton={null}
-                    renderReason={(r, meta) => (
-                      <div className="my-auto">
-                        <ReasonPlaceholder
-                          reason={r}
-                          nightsLeft={meta.nightsLeft}
-                          size="md"
-                          copy={r === "calibrating" ? "Sleep Planner needs 7 nights to learn your wake time." : undefined}
-                        />
-                      </div>
-                    )}
+                  <SectionShell
+                    variant="card"
+                    title="Tonight’s sleep"
+                    info={TONIGHT_INFO}
+                    fill
+                    className="xl:order-last"
+                    action={
+                      <Link href={at("/sleep#planner")} aria-label="Open Sleep Planner" className={ICON_LINK}>
+                        <ChevronRight aria-hidden className="size-[18px]" strokeWidth={1.75} />
+                      </Link>
+                    }
                   >
-                    {(plan) => <TonightPlan plan={plan} timeZone={timeZone} />}
-                  </MetricState>
-                </SectionShell>
+                    <MetricState
+                      metric={vm.tonight}
+                      skeleton={null}
+                      renderReason={(r, meta) => (
+                        <div className="my-auto">
+                          <ReasonPlaceholder
+                            reason={r}
+                            nightsLeft={meta.nightsLeft}
+                            size="md"
+                            copy={r === "calibrating" ? "Sleep Planner needs 7 nights to learn your wake time." : undefined}
+                          />
+                        </div>
+                      )}
+                    >
+                      {(plan) => <TonightPlan plan={plan} timeZone={timeZone} />}
+                    </MetricState>
+                  </SectionShell>
                 )}
                 <JournalWeek vm={vm} at={at} className="xl:order-first xl:col-span-2" />
                 <EnergyCard vm={vm} timeZone={timeZone} timeFormat={timeFormat} className={cn(!vm.isToday && "xl:col-span-2")} />
@@ -249,43 +247,40 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         ),
         aside: (
           <div className="space-y-8 xl:flex xl:h-full xl:flex-col xl:space-y-0 xl:gap-8">
-          {FEATURES.myPlan && vm.plan && <MyPlan plan={vm.plan} />}
-          <SectionShell
-            variant="section"
-            title="My Dashboard"
-            // the reference app's pencil on the right of the section header opens the metric picker (spec §11 CD1).
-            action={<EditDashboard keys={vm.keyStats.map((s) => s.key).filter(isDashboardKey)} empty={vm.dashboard.empty} />}
-            className="xl:flex xl:h-full xl:flex-col"
-          >
-            {/* One card per metric (V9, [latest-home-dashboard-1]). */}
-            <ul className="space-y-2">
-              {vm.keyStats.map((s) => (
-                <li key={s.key}>
-                  {s.key === "stress" ? (
-                    <StressTile vm={vm} href={at("/health/stress")} timeZone={timeZone} timeFormat={timeFormat} />
-                  ) : (
-                    <KeyStatRow variant="card" {...statProps(s, { d, today })} />
-                  )}
-                </li>
-              ))}
-            </ul>
-            {/* Hidden with fewer than two scored days: one point is not a trend (spec §7.1 row 9). */}
-            {vm.strainRecovery.filter((p) => p.strain !== null || p.recovery !== null).length >= 2 && (
-              <SectionShell variant="card" title="Strain & recovery" info={STRAIN_RECOVERY_INFO} fill className="mt-3 xl:mt-4 xl:flex-1">
-                <StrainRecoveryChart points={vm.strainRecovery} today={d} grow />
-              </SectionShell>
-            )}
-          </SectionShell>
+            {FEATURES.myPlan && vm.plan && <MyPlan plan={vm.plan} />}
+            <SectionShell
+              variant="section"
+              title="Pinned"
+              action={<EditDashboard keys={vm.keyStats.map((s) => s.key).filter(isDashboardKey)} empty={vm.dashboard.empty} />}
+              className="xl:flex xl:h-full xl:flex-col"
+            >
+              <ul className="space-y-2.5">
+                {vm.keyStats.map((s) => (
+                  <li key={s.key}>
+                    {s.key === "stress" ? (
+                      <StressTile vm={vm} href={at("/health/stress")} timeZone={timeZone} timeFormat={timeFormat} />
+                    ) : (
+                      <KeyStatRow variant="card" {...statProps(s, { d, today })} />
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {vm.strainRecovery.filter((p) => p.strain !== null || p.recovery !== null).length >= 2 && (
+                <SectionShell variant="card" title="Strain & recovery" info={STRAIN_RECOVERY_INFO} fill className="mt-3 xl:mt-4 xl:flex-1">
+                  <StrainRecoveryChart points={vm.strainRecovery} today={d} grow />
+                </SectionShell>
+              )}
+            </SectionShell>
           </div>
         ),
         bottom: vm.weeklyTeaser && (
-          <Link href={`/reports/${vm.weeklyTeaser.period}`} className={cn(BANNER, "bg-linear-to-r from-banner-from to-banner-to")}>
-            <CalendarRange aria-hidden className="size-[22px] shrink-0" strokeWidth={1.5} />
+          <Link href={`/reports/${vm.weeklyTeaser.period}`} className={cn(BANNER, "bg-linear-to-r from-banner-from to-banner-to backdrop-blur-xl ring-1 ring-glass-rim")}>
+            <CalendarRange aria-hidden className="size-[22px] shrink-0 text-coach-text" strokeWidth={1.75} />
             <span className="min-w-0 flex-1 text-base leading-[22px] font-semibold text-balance">Your week in review</span>
-            <span className="shrink-0 font-numeric text-xs leading-4 font-medium text-foreground-secondary tabular-nums">
+            <span className="shrink-0 font-numeric text-xs leading-4 font-semibold text-foreground-secondary tabular-nums">
               {rangeLabel(vm.weeklyTeaser.start, vm.weeklyTeaser.end)}
             </span>
-            <ChevronRight aria-hidden className="size-5 shrink-0 text-foreground-secondary" strokeWidth={1.75} />
+            <ChevronRight aria-hidden className="size-5 shrink-0 text-foreground-secondary" strokeWidth={2} />
           </Link>
         ),
       }}
@@ -338,7 +333,7 @@ function JournalWeek({ vm, at, className }: { vm: HomeVM; at: (href: string) => 
                 </span>
                 <span
                   aria-hidden
-                  className={cn("grid size-7 place-items-center rounded-full", w.done ? "bg-optimal text-background" : "ring-1 ring-foreground/25 ring-inset")}
+                  className={cn("grid size-7 place-items-center rounded-full", w.done ? "bg-optimal text-on-color shadow-thumb" : "ring-1 ring-foreground/20 ring-inset bg-foreground/[0.03]")}
                 >
                   {w.done && <Check className="size-4" strokeWidth={3} />}
                 </span>
@@ -558,7 +553,7 @@ function EnergyCard({ vm, timeZone, timeFormat, className }: { vm: HomeVM; timeZ
 
 function MiniStat({ label, value, className }: { label: string; value: string; className: string }) {
   return (
-    <div className="rounded-lg bg-secondary p-3">
+    <div className="rounded-2xl bg-secondary/80 p-3 backdrop-blur-md ring-1 ring-glass-rim/70">
       <p className={cn(LABEL, "text-muted-foreground")}>{label}</p>
       <p className={cn("mt-1 font-numeric text-xl leading-6 font-bold tabular-nums", className)}>{value}</p>
     </div>

@@ -86,30 +86,22 @@ function Streak() {
       data-streak
       aria-label={`${streak.days}-day streak`}
       title="Days in a row with your band worn"
-      // Starts under the avatar (its 3 px page-colour ring plus 16 of its 40 px), so the avatar sits on the pill's left
-      // end (spec §11 M6). Every size is a multiple of --u, which the row steps down on narrow phones (M4, M6).
-      className="-ml-[calc(var(--u)*19px)] inline-flex h-[calc(var(--u)*36px)] shrink-0 items-center gap-[calc(var(--u)*10px)] rounded-full bg-foreground/[0.045] pr-[calc(var(--u)*12px)] pl-[calc(var(--u)*32px)]"
+      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-linear-to-b from-glass-top to-glass-bottom px-3 backdrop-blur-xl shadow-card ring-1 ring-glass-rim"
     >
       <StreakFlame />
-      <span className="font-numeric text-[length:calc(var(--u)*17px)] leading-none font-bold tabular-nums">{streak.days}</span>
+      <span className="font-numeric text-[14px] leading-none font-bold tabular-nums">{streak.days}</span>
     </span>
   )
 }
 
-/**
- * The avatar: the uploaded or Google photo, else the outline person icon (src/server/avatar.ts). Both sit on a disc ringed in the page colour, over the streak pill (M6).
- */
+/** Apple Health top-right profile avatar button linking to Settings. */
 function Avatar() {
   const { avatar } = useShellStatus()
   return (
-    // The 3 px ring is the page ground itself (the header's own fill), so it cuts the pill exactly where the reference app's does.
     <Link
       href="/settings"
       aria-label="Settings"
-      className={cn(
-        HEADER_FILL,
-        "relative z-10 -ml-[calc(var(--u)*3px)] grid size-[calc(var(--u)*46px)] shrink-0 place-items-center rounded-full p-[calc(var(--u)*3px)] after:absolute after:-inset-[max(0px,calc((44px-var(--u)*46px)/2))] transition-[scale,color] duration-150 ease-standard outline-none hover:text-foreground-secondary focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
-      )}
+      className="relative z-10 grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-linear-to-b from-glass-top to-glass-bottom p-[2px] backdrop-blur-xl shadow-card ring-1 ring-glass-rim transition-[scale,filter] duration-150 ease-standard outline-none hover:from-card-hover focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.95]"
     >
       <UserAvatar src={avatar} />
     </Link>
@@ -303,41 +295,34 @@ export function HomeHeader({ rings }: { rings?: HeaderRings }) {
   return (
     // In flow: the top row and its fade only. Everything that grows does so over the content, never pushing it.
     <header className="sticky top-0 z-20 h-[calc(var(--inset-top)+68px)] md:h-[calc(var(--inset-top)+76px)]">
-      <h1 className="sr-only">Home</h1>
+      <h1 className="sr-only">Summary</h1>
       <div ref={panel} data-state="top" className="group/hdr pointer-events-none absolute inset-x-0 top-0 pt-[var(--inset-top)]">
         {/* The page ground with the 24 px fade, as a reveal: it covers the top row at rest and grows under it. */}
         <div
           ref={band}
           aria-hidden
-          className={cn("absolute inset-x-0 top-0 h-[calc(100%+344px)] overflow-hidden mask-b-from-[calc(100%-24px)]", "-translate-y-80 group-data-[state=rings]/hdr:-translate-y-70", BAND_MOTION)}
+          className={cn("absolute inset-x-0 top-0 h-[calc(100%+344px)] overflow-hidden mask-b-from-[calc(100%-24px)] backdrop-blur-md", "-translate-y-80 group-data-[state=rings]/hdr:-translate-y-70", BAND_MOTION)}
         >
           <div ref={fill} className={cn("absolute inset-0", HEADER_FILL, "translate-y-80 group-data-[state=rings]/hdr:translate-y-70", BAND_MOTION)} />
         </div>
         <div className="relative">
-          {/* Equal side tracks keep the pill centred; each is at least its content, so if a side ever outgrows its half
-              the pill shifts over rather than anything overlapping it. Below 400 px the streak and pill tighten; below
-              380 px, on days without the streak (past days, whose labels run to "Mon, Sep 28"), the sync text gives way
-              so the pill still fits centred (spec §11 M4). */}
           <div
             ref={topRow}
             className={cn(
-              "pointer-events-auto grid h-11 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 min-[400px]:gap-2 md:h-13",
-              "max-[380px]:[&:not(:has([data-streak]))_[data-sync-text]]:hidden",
+              "pointer-events-auto grid h-12 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1.5 min-[400px]:gap-2 md:h-14",
+              "max-[400px]:[&_[data-sync-text]]:hidden",
               ROW_EDGES
             )}
           >
-            {/* --u scales the avatar and streak pill as one (spec §11 M6). The avatar (photo or outline icon) tops out near the
-                date pill's height (about 34 px)
-                and steps down on narrower phones so the pair fits its half of the row and the pill stays centred (M4). */}
-            <div className="flex items-center [--u:0.64] min-[356px]:[--u:0.7] min-[400px]:[--u:0.76] md:[--u:0.72]">
-              <Avatar />
+            <div className="flex items-center [--u:0.78]">
               <React.Suspense>
                 <Streak />
               </React.Suspense>
             </div>
             <DateSwitcher mode="day" narrow />
-            <div className="-mr-0.5 flex justify-end">
+            <div className="flex items-center justify-end gap-1.5">
               <SyncStatus />
+              <Avatar />
             </div>
           </div>
           <nav ref={ringRow} inert aria-label="Today’s scores" className={cn("absolute inset-x-0 top-full group-data-[state=rings]/hdr:pointer-events-auto", RING_ROW_MOTION)}>

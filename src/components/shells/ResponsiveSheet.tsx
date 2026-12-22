@@ -30,8 +30,8 @@ export type ResponsiveSheetProps = {
   fallbackFocus?: React.RefObject<HTMLElement | null>
 }
 
-/** Sheet material (spec §2.6): opaque dark gradient, a lit 1 px top edge. Not glass: sheets hold content. */
-const SHEET = "bg-linear-to-b from-sheet to-sheet-bottom shadow-sheet"
+/** Liquid Glass sheet material: translucent frosted gradient, crisp specular rim, and deep ambient shadow. */
+const SHEET = "bg-linear-to-b from-sheet to-sheet-bottom backdrop-blur-2xl backdrop-saturate-[1.9] shadow-sheet ring-1 ring-glass-rim"
 const TITLE = "text-[15px] leading-5 font-bold tracking-[0.1em] text-balance uppercase"
 const DESCRIPTION = "text-xs leading-4 font-medium text-muted-foreground"
 const CLOSE = "shrink-0 text-foreground hover:bg-foreground/8"

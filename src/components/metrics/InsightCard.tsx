@@ -12,10 +12,9 @@ export type InsightCardProps = {
   action?: { label: string; href: string }
 }
 
-// 16 px card, 1 px gradient hairline, so the inner radius is 15 px (spec §2.4).
-const FRAME = "rounded-2xl bg-linear-to-r from-insight-from to-insight-to p-px"
-// A flex column filling the frame: stretched beside a taller card (Journal, SYM3), the action sits at the foot.
-const INNER = "flex h-full flex-col gap-2 rounded-[15px] bg-inset p-4"
+// Frosted iridescent Liquid Glass card with luminous gradient wash and crisp rim.
+const FRAME = "rounded-3xl bg-linear-to-br from-insight-from to-insight-to p-px shadow-card backdrop-blur-xl"
+const INNER = "flex h-full flex-col gap-2 rounded-[23px] bg-linear-to-br from-card-top/90 to-card/75 p-4 backdrop-blur-xl"
 
 /** the reference app's coach card with the 1 px gradient hairline (spec §5.15). Not rendered when empty. */
 export function InsightCard({ title, body, action }: InsightCardProps) {

@@ -73,7 +73,7 @@ export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dis
                   {notch && summary && (
                     <span
                       aria-hidden
-                      className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rotate-45 rounded-tl-[3px] bg-card-top shadow-[inset_1px_1px_0_var(--card-edge)] xl:top-1/2 xl:-left-2 xl:translate-x-0 xl:-translate-y-1/2 xl:bg-card xl:shadow-none"
+                      className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rotate-45 rounded-tl-[4px] bg-card-top/90 backdrop-blur-md shadow-[inset_1px_1px_0_var(--card-edge)] xl:top-1/2 xl:-left-2 xl:translate-x-0 xl:-translate-y-1/2"
                     />
                   )}
                   {side}

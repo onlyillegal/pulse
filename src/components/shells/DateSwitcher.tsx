@@ -127,7 +127,7 @@ function Switcher({ mode, calendar, placement = "body", narrow = false, steppers
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <div className={cn("inline-flex items-center", bare ? "gap-1" : "h-[30px] rounded-full bg-foreground/[0.04] p-px")}>
+      <div className={cn("inline-flex items-center", bare ? "gap-1" : "h-8 rounded-full bg-linear-to-b from-glass-top to-glass-bottom p-0.5 backdrop-blur-xl backdrop-saturate-[1.8] shadow-card ring-1 ring-glass-rim")}>
         {steppers && (
           <button type="button" className={bare ? BARE_STEP : cn(STEP, narrow && NARROW_STEP)} aria-label={`Previous ${unit}`} disabled={atStart} onClick={() => by(-step)}>
             <ChevronLeft aria-hidden className={bare ? "size-4" : "size-[18px]"} strokeWidth={2.25} />
@@ -141,8 +141,8 @@ function Switcher({ mode, calendar, placement = "body", narrow = false, steppers
             className={cn(
               PRESS,
               bare
-                ? "relative h-9 min-w-28 rounded-full px-2 text-center after:absolute after:inset-x-0 after:-inset-y-1 text-xs leading-4 font-bold tracking-[0.1em] whitespace-nowrap uppercase tabular-nums hover:text-foreground-secondary"
-                : cn(LABEL, "relative h-7 min-w-24 rounded-full bg-foreground/[0.08] px-4 text-center after:absolute after:inset-x-0 after:-inset-y-2 hover:bg-foreground/[0.12]", narrow && NARROW_LABEL)
+                ? "relative h-9 min-w-28 rounded-full bg-linear-to-b from-glass-top to-glass-bottom px-3.5 text-center backdrop-blur-xl shadow-card ring-1 ring-glass-rim after:absolute after:inset-x-0 after:-inset-y-1 text-xs leading-4 font-bold tracking-[0.08em] whitespace-nowrap uppercase tabular-nums hover:from-card-hover"
+                : cn(LABEL, "relative h-7 min-w-24 rounded-full bg-foreground/[0.06] px-3.5 text-center after:absolute after:inset-x-0 after:-inset-y-2 hover:bg-foreground/[0.1]", narrow && NARROW_LABEL)
             )}
           >
             {text}

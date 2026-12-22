@@ -28,7 +28,7 @@ export function AppShell({ status, live = false, children }: AppShellProps) {
           {/* Clip horizontal overflow without creating a scroll container that breaks sticky headers. */}
           <main
             id="main"
-            className="min-h-svh min-w-0 flex-1 overflow-x-clip pb-[calc(62px+max(env(safe-area-inset-bottom)-6px,12px)+24px)] md:pb-10 md:pl-[112px] xl:pl-[256px]"
+            className="min-h-svh min-w-0 flex-1 overflow-x-clip pb-[calc(64px+max(env(safe-area-inset-bottom)-6px,12px)+28px)] md:pb-10 md:pl-[112px] xl:pl-[256px]"
           >
             {children}
           </main>

@@ -15,14 +15,14 @@ export const CAP_TRIM = "leading-none [text-box:trim-both_cap_alphabetic]"
 /** A caps text link with an arrow ("Explore your sleep insights →", "View trend →"), the coach blue. */
 export const TEXT_LINK =
   "relative inline-flex items-center gap-1.5 self-start rounded-md text-xs leading-4 font-bold tracking-[0.1em] text-coach-text uppercase underline-offset-4 outline-none after:absolute after:-inset-x-1 after:-inset-y-3.5 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-/** The 48 px secondary button at a card's foot ("+ Add activity", "Behaviour insights", "Edit alarm"). */
+/** The 48 px frosted glass pill button at a card's foot ("+ Add activity", "Behaviour insights", "Edit alarm"). */
 export const CARD_BUTTON =
-  "flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-secondary text-[13px] leading-4 font-bold tracking-[0.1em] uppercase transition-[background-color,scale] duration-150 ease-standard outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
+  "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-linear-to-b from-glass-top to-glass-bottom text-[13px] leading-4 font-bold tracking-[0.06em] uppercase backdrop-blur-lg shadow-card ring-1 ring-glass-rim transition-[background-color,scale,filter] duration-150 ease-standard outline-none hover:from-card-hover focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
 
-/** The W / M / 6M segmented control: its track and one segment (on: `data-[state=on]` or `aria-[current=page]`). */
-export const SEGMENT_TRACK = "flex shrink-0 gap-0.5 rounded-lg bg-muted p-0.5"
+/** The W / M / 6M frosted pill segmented control. */
+export const SEGMENT_TRACK = "flex shrink-0 gap-0.5 rounded-full bg-muted p-1 backdrop-blur-md ring-1 ring-glass-rim/60"
 export const SEGMENT_ITEM =
-  "grid h-10 min-w-11 place-items-center rounded-md px-3 font-numeric text-[13px] font-bold text-muted-foreground transition-[background-color,color] duration-150 ease-standard outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=on]:bg-secondary data-[state=on]:text-foreground aria-[current=page]:bg-secondary aria-[current=page]:text-foreground"
+  "grid h-9 min-w-11 place-items-center rounded-full px-3 font-numeric text-[13px] font-bold text-muted-foreground transition-[background-color,color,box-shadow] duration-150 ease-standard outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=on]:bg-card-top data-[state=on]:text-foreground data-[state=on]:shadow-thumb aria-[current=page]:bg-card-top aria-[current=page]:text-foreground aria-[current=page]:shadow-thumb"
 
 export type TagKind = keyof typeof TAG_COPY | "so_far" | "partial_week" | "partial_month" | "estimate" | "beta"
 const EXTRA_TAGS: Record<Exclude<TagKind, keyof typeof TAG_COPY>, string> = {

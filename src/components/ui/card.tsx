@@ -1,8 +1,9 @@
 import * as React from "react"
 import { cn } from "cn"
 
-/** The opaque card material (spec §2.6): 16 px corners, a 2-4 % top light and a 1 px top hairline. No ring, no drop shadow. */
-export const CARD_MATERIAL = "rounded-2xl bg-linear-to-b from-card-top to-card shadow-card"
+/** Liquid Glass card material: 24 px corners, translucent frosted fill, specular top edge, and subtle luminous rim. */
+export const CARD_MATERIAL =
+  "rounded-3xl bg-linear-to-br from-card-top to-card backdrop-blur-xl backdrop-saturate-[1.8] shadow-card ring-1 ring-glass-rim"
 
 function Card({
   className,
@@ -15,7 +16,7 @@ function Card({
       data-size={size}
       className={cn(
         CARD_MATERIAL,
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-2xl *:[img:last-child]:rounded-b-2xl",
+        "group/card flex flex-col gap-(--card-spacing) overflow-hidden py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-3xl *:[img:last-child]:rounded-b-3xl",
         className
       )}
       {...props}

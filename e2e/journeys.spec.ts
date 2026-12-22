@@ -175,7 +175,7 @@ test("8. weekly report: Home teaser → report → previous / next", async ({ pa
 
 test("9. More hub: Trends and a metric switch, a custom behaviour in the check-in, a CSV export", async ({ page }, info) => {
   await page.goto("/");
-  await page.getByRole("navigation", { name: "Primary" }).filter({ visible: true }).first().getByRole("link", { name: "More" }).click();
+  await page.getByRole("navigation", { name: "Primary" }).filter({ visible: true }).first().getByRole("link", { name: "Browse" }).click();
   await expect(page).toHaveURL(url("/more"));
   if (info.project.name === "390") await expect(page.getByRole("link", { name: /^Account/ })).toHaveAttribute("href", "/settings?s=account");
 

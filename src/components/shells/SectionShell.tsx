@@ -41,7 +41,7 @@ export function ActionLink({ label, href }: { label: string; href: string }) {
 
 export const CARD_LINK = cn(
   CARD_MATERIAL,
-  "block transition-[scale,--tw-gradient-from] duration-150 ease-standard outline-none hover:from-card-hover focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
+  "block transition-[scale,background-color,--tw-gradient-from,box-shadow] duration-150 ease-standard outline-none hover:from-card-hover hover:to-card-top focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]"
 )
 
 export function SectionShell({ variant, title, info, action, aside, icon, href, level, id, fill, className, children }: SectionShellProps) {
@@ -53,8 +53,8 @@ export function SectionShell({ variant, title, info, action, aside, icon, href, 
     return (
       <section id={id} aria-labelledby={headingId} className={cn("scroll-mt-20 min-w-0", className)}>
         {/* Equal header heights keep neighbouring card bodies aligned. */}
-        <div className="mb-3 flex min-h-[34px] items-center justify-between gap-3 xl:mb-4">
-          <H id={headingId} className="text-[22px] leading-7 font-semibold tracking-[-0.01em] text-balance xl:text-2xl">
+        <div className="mb-3 flex min-h-[34px] items-center justify-between gap-3 px-1 xl:mb-4">
+          <H id={headingId} className="text-[22px] leading-7 font-bold tracking-[-0.02em] text-balance xl:text-[24px]">
             {title}
           </H>
           {(aside || actionNode) && (
@@ -73,14 +73,13 @@ export function SectionShell({ variant, title, info, action, aside, icon, href, 
   const H = level === 2 ? "h2" : "h3"
   const header = (
     <div className="mb-3 flex min-h-6 items-center justify-between gap-2">
-      <H id={headingId} className="flex min-w-0 items-center gap-2 text-xs leading-4 font-bold tracking-[0.1em] text-balance uppercase">
+      <H id={headingId} className="flex min-w-0 items-center gap-2 text-[13px] leading-4 font-semibold tracking-[0.01em] text-balance text-foreground-secondary">
         {icon && <span aria-hidden className="grid size-5 shrink-0 place-items-center text-muted-foreground [&_svg]:size-5 [&_svg]:stroke-[1.75]">{icon}</span>}
         {title}
       </H>
       <div className="flex shrink-0 items-center gap-2">
         {aside}
-        {/* Pulled into the padding by the glyph's own inset, so the visible arrow sits on the 16 px edge and "Health Monitor" fits one line at 390 px. */}
-        {href ? <ChevronRight aria-hidden className="-mr-2.5 size-[18px] text-foreground-secondary" strokeWidth={1.75} /> : actionNode}
+        {href ? <ChevronRight aria-hidden className="-mr-1.5 size-[18px] text-muted-foreground/80" strokeWidth={2} /> : actionNode}
         {explanation && <span className={href ? "relative z-10" : undefined}><InfoButton info={explanation} label={title} variant="card" /></span>}
       </div>
     </div>

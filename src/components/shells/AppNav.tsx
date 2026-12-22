@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
-import { createLucideIcon, HeartPulse, Menu, NotebookPen, Settings, type LucideIcon } from "lucide-react"
+import { Heart, HeartPulse, LayoutGrid, NotebookPen, Settings, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Mark } from "@/components/brand/Mark"
 import { Wordmark } from "@/components/brand/Wordmark"
@@ -15,32 +15,26 @@ import { useTabNavigate } from "./AppNavigation"
 import { useShellCalendar, useShellStatus } from "./ShellStatus"
 import { DemoChip } from "./TopBar"
 
-/** The reference app's Home glyph: a house outline framing a rising line chart (home-today-overview-top). Lucide's house, door swapped for a chart. */
-const HomeChart = createLucideIcon("home-chart", [
-  ["path", { d: "M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", key: "frame" }],
-  ["path", { d: "m7 16 3-3 2.5 2.5L17 11", key: "chart" }],
-])
-
+/** Apple Health-inspired navigation tabs mapped to Pulse routes. */
 const TABS: { tab: Tab; label: string; icon: LucideIcon }[] = [
-  { tab: "home", label: "Home", icon: HomeChart },
+  { tab: "home", label: "Summary", icon: Heart },
   { tab: "health", label: "Health", icon: HeartPulse },
   { tab: "journal", label: "Journal", icon: NotebookPen },
-  { tab: "more", label: "More", icon: Menu },
+  { tab: "more", label: "Browse", icon: LayoutGrid },
 ]
 const ROOTS = new Set(Object.values(TAB_ROOT))
 
 /**
- * Glass bar material (spec §2.6), for chrome that floats over scrolling content only: tab bar, rail,
- * sidebar, round action. A labelled web approximation of iOS Liquid Glass: near-opaque gradient fill,
- * 12 px blur, lit top edge, faint rim, soft lower shadow. Opaque under reduced transparency.
+ * Floating Liquid Glass material for chrome over scrolling content: capsule tab bar, tablet rail,
+ * laptop sidebar, and floating orb button. Strong blur, boosted saturation, bright specular rim.
  */
-export const GLASS = "bg-linear-to-b from-glass-top to-glass-bottom backdrop-blur-md backdrop-saturate-150 shadow-glass ring-1 ring-glass-rim"
-const PRESS = "transition-[color,scale] duration-150 ease-standard outline-none active:scale-[0.96] focus-visible:ring-3 focus-visible:ring-ring/50"
+export const GLASS =
+  "bg-linear-to-b from-glass-top to-glass-bottom backdrop-blur-2xl backdrop-saturate-[2] shadow-glass ring-1 ring-glass-rim"
+const PRESS = "transition-[color,scale] duration-150 ease-standard outline-none active:scale-[0.95] focus-visible:ring-3 focus-visible:ring-ring/50"
 const ITEM_TONE = (active: boolean) => (active ? "text-foreground" : "text-muted-foreground hover:text-foreground-secondary")
 
 /**
- * The active item's lens: one element that slides between items (150 ms), a soft pool of light that
- * is brightest at the item's lower edge, as sampled under the reference app's active tab [latest-tabbar-1].
+ * The active item's refracted glass lens: slides smoothly between tabs (180 ms).
  */
 function Lens({ index, axis, className }: { index: number; axis: "x" | "y"; className: string }) {
   return (
@@ -48,7 +42,7 @@ function Lens({ index, axis, className }: { index: number; axis: "x" | "y"; clas
       aria-hidden
       style={{ "--tab": index } as React.CSSProperties}
       className={cn(
-        "pointer-events-none absolute bg-radial-[ellipse_at_50%_115%] from-foreground/16 via-foreground/5 via-55% to-foreground/[0.02] transition-[translate,opacity] duration-150 ease-standard motion-reduce:transition-none",
+        "pointer-events-none absolute bg-glass-lens shadow-thumb ring-1 ring-glass-rim transition-[translate,opacity] duration-200 ease-out-expo motion-reduce:transition-none",
         axis === "x" ? "translate-x-[calc(var(--tab)*100%)]" : "translate-y-[calc(var(--tab)*(100%+4px))]",
         index < 0 && "opacity-0",
         className
@@ -57,24 +51,24 @@ function Lens({ index, axis, className }: { index: number; axis: "x" | "y"; clas
   )
 }
 
-/** Phone tab bar: a 62 px glass squircle with four destinations (spec §4.2, G1). */
+/** Phone tab bar: floating 64 px Liquid Glass capsule with four Apple Health-ordered destinations. */
 function TabBar({ current }: { current: number }) {
   const go = useTabNavigate()
   return (
-    <nav aria-label="Primary" onClick={() => haptic(6)} className={cn(GLASS, "relative h-[62px] min-w-0 flex-1 rounded-[22px] p-1")}>
-      <Lens index={current} axis="x" className="inset-y-1 left-1 w-[calc((100%-8px)/4)] rounded-[18px]" />
+    <nav aria-label="Primary" onClick={() => haptic(6)} className={cn(GLASS, "relative h-[64px] min-w-0 flex-1 rounded-full p-1.5")}>
+      <Lens index={current} axis="x" className="inset-y-1.5 left-1.5 w-[calc((100%-12px)/4)] rounded-full" />
       <ul className="relative grid h-full grid-cols-4">
         {TABS.map(({ tab, label, icon: Icon }, i) => (
           <li key={tab} className="min-w-0">
             <Link
               href={TAB_ROOT[tab]}
               onClick={(e) => go(TAB_ROOT[tab], e)}
-              prefetch // full prefetch: the tabs open from the client cache, no skeleton flash
+              prefetch
               aria-current={i === current ? "page" : undefined}
-              className={cn(PRESS, ITEM_TONE(i === current), "flex h-full flex-col items-center justify-center gap-0.5 rounded-[18px] focus-visible:ring-inset")}
+              className={cn(PRESS, ITEM_TONE(i === current), "flex h-full flex-col items-center justify-center gap-0.5 rounded-full focus-visible:ring-inset")}
             >
-              <Icon aria-hidden strokeWidth={1.6} className="size-[26px]" />
-              <span className="text-[11px] leading-[13px] font-semibold">{label}</span>
+              <Icon aria-hidden strokeWidth={i === current ? 2.1 : 1.7} className="size-[22px]" />
+              <span className="text-[10px] leading-[12px] font-semibold tracking-[0.01em]">{label}</span>
             </Link>
           </li>
         ))}
@@ -190,14 +184,15 @@ function Sidebar({ current, pathname }: { current: number; pathname: string }) {
   )
 }
 
-const ACTION_FACE = "bg-linear-to-b from-glass-action-top to-glass-action-bottom ring-1 ring-action-rim-from/25 transition-[scale,filter] duration-150 ease-standard outline-none hover:brightness-110 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
+const ACTION_FACE =
+  "bg-linear-to-br from-glass-action-top to-glass-action-bottom backdrop-blur-2xl backdrop-saturate-[2] ring-1 ring-glass-rim shadow-glass transition-[scale,filter] duration-150 ease-standard outline-none hover:brightness-105 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.95]"
 
-/** the reference app's ringed monogram: "P" in a 30 px circle with the indigo-to-blue rim. */
+/** Iridescent ringed monogram: "P" inside a luminous gradient ring echoing reference shot #3. */
 function Monogram() {
   return (
     <span
       aria-hidden
-      className="grid size-[30px] shrink-0 place-items-center rounded-full border-[1.5px] border-transparent font-numeric text-[15px] leading-none font-bold [background:linear-gradient(var(--action-face),var(--action-face))_padding-box,linear-gradient(135deg,var(--action-rim-from),var(--action-rim-to))_border-box]"
+      className="grid size-[34px] shrink-0 place-items-center rounded-full border-[2px] border-transparent font-numeric text-[15px] leading-none font-bold text-foreground shadow-thumb [background:linear-gradient(var(--action-face),var(--action-face))_padding-box,linear-gradient(135deg,var(--action-rim-from),var(--action-rim-to))_border-box]"
     >
       P
     </span>
@@ -205,10 +200,7 @@ function Monogram() {
 }
 
 /**
- * The "Check in" action (spec §4.2.1), the reference app's coach button: indigo-rimmed glass with the "P" monogram. Opens the
- * check-in for the day on screen over the screen itself through `?checkin=1` (spec §11 UX2). `float`: the round button over the content (phone).
- * `rail` and `sidebar`: the same action docked in the tablet rail and laptop sidebar, where floating over the content
- * column hid its right-hand controls (U18 G-02, D-L5).
+ * The "Check in" / "Coach" floating Liquid Glass orb beside the capsule tab bar.
  */
 function CheckInAction({ variant }: { variant: "float" | "rail" | "sidebar" }) {
   const { today } = useShellCalendar()
@@ -216,13 +208,11 @@ function CheckInAction({ variant }: { variant: "float" | "rail" | "sidebar" }) {
   const params = useSearchParams()
   const { d } = parseDay(params.get("d") ?? undefined, today)
   const label = `Check in for ${dayLabel(d, today)}`
-  // With coach access the same button opens the coach (spec §11 V6), as the reference app's opens its assistant;
-  // the check-in moves to the coach's first chip and the Journal tab.
   if (coach) {
     const face =
       variant === "sidebar"
-        ? "flex h-12 items-center gap-3 rounded-full pr-4 pl-2.5 text-[15px] leading-5 font-semibold"
-        : cn("grid shrink-0 place-items-center", variant === "rail" ? "size-14 rounded-[20px]" : "size-[62px] rounded-[22px] shadow-glass backdrop-blur-md backdrop-saturate-150")
+        ? "flex h-12 items-center gap-3 rounded-full pr-4 pl-2 text-[15px] leading-5 font-semibold"
+        : cn("grid shrink-0 place-items-center rounded-full", variant === "rail" ? "size-14" : "size-[64px]")
     return (
       <Link href="/coach" aria-label="Open Coach" className={cn(ACTION_FACE, face)}>
         <Monogram />
@@ -232,7 +222,7 @@ function CheckInAction({ variant }: { variant: "float" | "rail" | "sidebar" }) {
   }
   if (variant === "sidebar")
     return (
-      <SheetTrigger sheet="checkin" aria-label={label} className={cn(ACTION_FACE, "flex h-12 items-center gap-3 rounded-full pr-4 pl-2.5 text-[15px] leading-5 font-semibold")}>
+      <SheetTrigger sheet="checkin" aria-label={label} className={cn(ACTION_FACE, "flex h-12 items-center gap-3 rounded-full pr-4 pl-2 text-[15px] leading-5 font-semibold")}>
         <Monogram />
         Check in
       </SheetTrigger>
@@ -243,8 +233,8 @@ function CheckInAction({ variant }: { variant: "float" | "rail" | "sidebar" }) {
       aria-label={label}
       className={cn(
         ACTION_FACE,
-        "grid shrink-0 place-items-center",
-        variant === "rail" ? "size-14 rounded-[20px]" : "size-[62px] rounded-[22px] shadow-glass backdrop-blur-md backdrop-saturate-150"
+        "grid shrink-0 place-items-center rounded-full",
+        variant === "rail" ? "size-14" : "size-[64px]"
       )}
     >
       <Monogram />

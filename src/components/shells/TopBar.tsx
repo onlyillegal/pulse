@@ -20,11 +20,10 @@ import { useClock, useShellStatus, type ShellStatus } from "./ShellStatus"
 
 /** Header fill: the page ground at viewport size, so a header pinned to the top lines up with the fixed ground (C2). */
 export const HEADER_FILL = "bg-(image:--page-ground) bg-no-repeat [background-size:100%_100vh]"
-/** The lower 24 px fade content scrolls into. No blur: the reference app fades, it does not frost. */
-export const HEADER_FADE = "pb-6 mask-b-from-[calc(100%-24px)]"
-/** Detail header title, date pill label and tab-root title roles (spec §3.4). */
-// 12 px: the reference app's bar titles measure an 8-9 pt cap height across eight captures (spec §11 F13).
-export const HEADER_TITLE = "text-xs leading-5 font-bold tracking-[0.1em] uppercase"
+/** The lower 24 px fade content scrolls into, with soft frosted glass refraction. */
+export const HEADER_FADE = "pb-5 mask-b-from-[calc(100%-22px)] backdrop-blur-md"
+/** Detail header title and compact bar title roles. */
+export const HEADER_TITLE = "text-[13px] leading-5 font-bold tracking-[0.04em] uppercase"
 
 type SyncView = { dot: string; label: string; line: string }
 
@@ -41,34 +40,28 @@ function syncView(s: ShellStatus, nowMs: number | null, formatClock: (ms: number
 }
 
 /**
- * The Fitbit Air band in the reference app's battery slot (spec §4.3.2): steady, a status dot; syncing, two blue arcs turning
- * around it in place of the dot (still under reduced motion, where the arcs alone say it). The 4 px left margin
- * keeps the ring clear of the "6m" beside it, and is there in both states so nothing shifts when it appears.
+ * The Fitbit Air band in the sync slot: steady, a status dot; syncing, two blue arcs turning around it.
  */
 function Band({ dot, syncing }: { dot: string; syncing: boolean }) {
   return (
-    <span aria-hidden className="relative ml-1 grid size-6 place-items-center">
-      <BandIcon className="size-[22px]" />
+    <span aria-hidden className="relative ml-0.5 grid size-6 place-items-center">
+      <BandIcon className="size-[20px]" />
       {syncing ? (
         <svg viewBox="0 0 36 36" className="absolute -inset-1 size-8 text-strain-text motion-safe:animate-spin motion-safe:[animation-duration:1.4s]">
           <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" strokeOpacity=".18" strokeWidth="1.8" />
-          {/* Two 25-unit arcs opposite each other on a 100.5-unit circumference. */}
           <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="25 25.3" />
         </svg>
       ) : (
-        <span className={cn("absolute -top-1 -right-1.5 size-2 rounded-full ring-2 ring-background-top", dot)} />
+        <span className={cn("absolute -top-0.5 -right-1 size-2 rounded-full ring-2 ring-background-top", dot)} />
       )}
     </span>
   )
 }
 
 const SYNC_TRIGGER =
-  "relative inline-flex items-center gap-1.5 rounded-full text-foreground transition-[color,scale] duration-150 ease-standard outline-none hover:text-foreground-secondary focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
+  "relative inline-flex items-center gap-1.5 rounded-full bg-linear-to-b from-glass-top to-glass-bottom px-2.5 text-foreground backdrop-blur-xl shadow-card ring-1 ring-glass-rim transition-[color,scale,filter] duration-150 ease-standard outline-none hover:from-card-hover focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
 
-/**
- * Sync freshness in the reference app's battery slot: "12m" or "Demo", the band icon and a status dot, opening
- * the sync popover. The one place the app shows it (the nav's footer copy said the same and drifted by a minute).
- */
+/** Sync freshness glass capsule pill, opening the sync popover. */
 export function SyncStatus() {
   const s = useShellStatus()
   const formatClock = useClock()
@@ -80,11 +73,9 @@ export function SyncStatus() {
     <Popover>
       <PopoverTrigger
         aria-label={s.mode === "demo" ? `Demo data. ${v.label}` : v.label}
-        className={cn(SYNC_TRIGGER, "h-11 min-w-11 justify-end pr-0.5 pl-2")}
+        className={cn(SYNC_TRIGGER, "h-9 min-w-9 justify-center")}
       >
-        {/* Reserves the text width before hydration fills in the relative age.
-            Home's top row may hide it on narrow phones (`data-sync-text`); the band, its dot, the popover and the accessible name still carry it. */}
-        <span data-sync-text className="min-w-[3ch] text-right font-numeric text-[15px] leading-5 font-semibold text-muted-foreground tabular-nums">
+        <span data-sync-text className="min-w-[2.5ch] text-right font-numeric text-[13px] leading-4 font-semibold text-foreground-secondary tabular-nums">
           {short}
         </span>
         <Band dot={v.dot} syncing={syncing} />
@@ -94,16 +85,14 @@ export function SyncStatus() {
         align="end"
         sideOffset={8}
         collisionPadding={12}
-        // Focus stays on the trigger: moving it in would ring the first button on a mouse open.
         onOpenAutoFocus={(e) => e.preventDefault()}
         className="w-72 gap-0 p-0"
       >
-        {/* The source row opens Settings › Data source, where each data type's status (and any failure) is listed. */}
         <Link
           href="/settings?s=source"
           className="flex items-center gap-3 rounded-t-[inherit] p-4 outline-none transition-[background-color] duration-150 ease-standard hover:bg-foreground/[0.04] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
         >
-          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-foreground/[0.06]">
+          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-2xl bg-foreground/[0.06]">
             <BandIcon className="size-5" strokeWidth={1.4} />
           </span>
           <div className="min-w-0">
@@ -116,12 +105,38 @@ export function SyncStatus() {
           <ChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
         </Link>
         {s.mode === "demo" && <p className="-mt-2 px-4 pb-3 text-[13px] leading-[18px] text-muted-foreground">Generated data, not from a device.</p>}
-        {/* Settings is one tap away in the sidebar and in More; the popover only does the one thing. */}
-        <div className="border-t border-foreground/[0.06] p-3">
+        <div className="border-t border-border p-3">
           <SyncNowButton size="sm" className="w-full" />
         </div>
       </PopoverContent>
     </Popover>
+  )
+}
+
+/** Apple Health top-right profile avatar button linking to Settings. */
+export function ProfileButton({ className }: { className?: string }) {
+  const { avatar } = useShellStatus()
+  return (
+    <Link
+      href="/settings"
+      aria-label="Settings"
+      className={cn(
+        "relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-linear-to-b from-glass-top to-glass-bottom p-[2px] backdrop-blur-xl shadow-card ring-1 ring-glass-rim transition-[scale,filter] duration-150 ease-standard outline-none hover:from-card-hover focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.95]",
+        className
+      )}
+    >
+      {avatar ? (
+        // eslint-disable-next-line @next/next/no-img-element -- user photo from Google or /avatar
+        <img src={avatar} alt="" referrerPolicy="no-referrer" className="size-full rounded-full object-cover" />
+      ) : (
+        <span className="grid size-full place-items-center rounded-full bg-foreground/[0.06] text-foreground">
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+            <circle cx="12" cy="8.5" r="3.5" />
+            <path d="M5 19c1.5-3.2 4-4.5 7-4.5s5.5 1.3 7 4.5" strokeLinecap="round" />
+          </svg>
+        </span>
+      )}
+    </Link>
   )
 }
 
@@ -135,7 +150,7 @@ export function DemoChip() {
         <Badge
           variant="outline"
           tabIndex={0}
-          className="h-6 gap-1 rounded-full border-border px-2.5 text-[11px] font-bold tracking-[0.1em] text-foreground-secondary uppercase outline-none hover:bg-foreground/8 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-6 gap-1 rounded-full border-glass-rim bg-secondary/70 px-2.5 text-[11px] font-bold tracking-[0.08em] text-foreground-secondary uppercase backdrop-blur-md outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <FlaskConical aria-hidden strokeWidth={1.75} className="size-3!" />
           Demo data
@@ -146,10 +161,7 @@ export function DemoChip() {
   )
 }
 
-/**
- * The sticky header frame: ground fill, safe area, a 24 px fade at the bottom. The fade passes taps
- * through to the content under it; only the rows take pointer events.
- */
+/** Sticky header frame with soft frosted liquid glass fade. */
 export function HeaderFrame({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <header
@@ -163,7 +175,7 @@ export function HeaderFrame({ children, className }: { children: React.ReactNode
 /** A three-slot header row: left, centred title, right. */
 export function HeaderRow({ left, center, right, className }: { left?: React.ReactNode; center: React.ReactNode; right?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("grid h-13 grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 md:h-14 md:px-4", className)}>
+    <div className={cn("grid h-13 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 md:h-14 md:px-4", className)}>
       <div className="flex min-w-0 items-center justify-start">{left}</div>
       <div className="flex min-w-0 flex-col items-center">{center}</div>
       <div className="flex min-w-0 items-center justify-end">{right}</div>
@@ -171,11 +183,17 @@ export function HeaderRow({ left, center, right, className }: { left?: React.Rea
   )
 }
 
-/** Health, Journal and More (spec §4.3 "Other tab roots"): centred title, sync status, optional date pill under it. */
+/** Apple Health-style tab root header: bold left-aligned large title, sync pill + circular profile avatar top-right. */
 export function TitleHeader({ title, dateSwitcher }: { title: string; dateSwitcher?: DateSwitcherProps }) {
   return (
     <HeaderFrame>
-      <HeaderRow center={<h1 className={cn(HEADER_TITLE, "truncate")}>{title}</h1>} right={<SyncStatus />} className={cn("h-11 px-4 md:h-13 md:px-6 xl:px-8", COLUMN_WIDTH)} />
+      <div className={cn("flex h-14 items-center justify-between gap-3 px-4 md:h-16 md:px-6 xl:px-8", COLUMN_WIDTH)}>
+        <h1 className="truncate text-[30px] leading-9 font-bold tracking-[-0.03em] text-foreground md:text-[34px]">{title}</h1>
+        <div className="flex shrink-0 items-center gap-2">
+          <SyncStatus />
+          <ProfileButton />
+        </div>
+      </div>
       {dateSwitcher && (
         <div className="flex justify-center pt-1">
           <DateSwitcher {...dateSwitcher} />
